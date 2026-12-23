@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>几岁退休，要攒多少钱？｜退休金计算器</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#183c38;--teal:#087765;--deep:#104a44;--muted:#59716c;--line:#dce6df;--pale:#edf5f0;--gold:#ffdb93;font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#f5f6f0;font-variant-numeric:tabular-nums}
+body,h1,h2,p{margin:0}
+body{padding:0 24px 30px}
+header,main{max-width:1060px;margin:auto}
+button,input{font:inherit;color:inherit;border:0;background:none;margin:0;padding:0}
+button,summary,input[type=range],input[type=checkbox]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+button{font-weight:600;transition:background .12s}
+input:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #79bcaf;outline-offset:3px}
+[hidden]{display:none!important}
+.row,header,.pair,.go,#help summary,.badge{display:flex;align-items:center;gap:10px}
+.row,header{justify-content:space-between}
+.ic{height:18px;width:18px;flex:none;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+header{padding:27px 0 22px;font-weight:730;font-size:21px}
+header small.pair{font-weight:400;font-size:13px;color:var(--muted);gap:5px;margin-right:8px}
+#reset{font-size:14px;border:1px solid #ccdbd3;background:white;border-radius:22px;padding:9px 15px;gap:6px}
+#reset:hover,.steppers button:hover,.done:hover{background:#e2f1e9}
+.opening{display:grid;grid-template-columns: .86fr 1.36fr;gap:18px;align-items:start;grid-template-areas:"plan quote" "plan compare";grid-template-rows:min-content auto}
+#plan{grid-area:plan;align-self:stretch}
+#quote{grid-area:quote;overflow:hidden}
+#compare{grid-area:compare}
+.box{background:white;border-radius:21px;border:1px solid #dce6de;box-shadow:0 4px 15px #183c3804}
+.padded,.slide{padding:25px 28px}
+h2{font-size:19px;font-weight:700}
+#demo{background:#f5f2e7;color:#816539;font-size:12px;border-radius:7px;padding:4px 9px}
+.fields{margin-top:12px}
+.fields>label,.entry{padding:16px 0;border-bottom:1px solid #e7ede9;font-weight:550}
+.val{display:inline-flex;align-items:center;color:var(--muted);border:1px solid #cfdfd7;border-radius:11px;padding:7px 12px;font-size:14px;font-weight:500;gap:7px;white-space:nowrap;background:#fafcf9;cursor:text}
+.val input{width:56px;text-align:right;font-weight:680;font-size:19px;color:#0d6052;appearance:textfield;-moz-appearance:textfield;outline:none}
+.val input::-webkit-inner-spin-button,.val input::-webkit-outer-spin-button{-webkit-appearance:none}
+.val:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px #09825a16}
+.val input:focus-visible{outline:none}
+.spending{padding:21px 0 23px}
+.spending .row,.slide label{font-weight:620}
+.val.large{width:100%;padding:9px 15px;justify-content:space-between;margin:13px 0 8px}
+.large input{font-size:26px;width:70%;text-align:left}
+.switch{display:flex;flex-shrink:0;background:#eef3ef;border-radius:10px;padding:3px;gap:1px}
+.switch button{font-size:13px;padding:5px 10px;border-radius:8px;color:var(--muted);font-weight:500}
+.switch button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #15373013;color:var(--deep);font-weight:680}
+.sub,.limits,#assume,#extras,.fieldNote,footer,#help{font-size:13px;line-height:1.65;color:var(--muted)}
+#extra{border-top:1px solid var(--line);padding-top:20px}
+summary .pair,#incomeSettings>summary{font-weight:620}
+.arrow{transition:transform .2s}
+details[open]>summary .arrow{transform:rotate(180deg)}
+#assume,#extras{display:block;margin-top:7px}
+#extras{margin-top:2px}
+.entry .row{font-size:15px}
+.entry .val{padding:6px 9px}
+.entry input{width:84px;font-size:17px}
+.fieldNote{margin-top:6px;font-weight:400}
+.opt{padding:17px 0;font-size:15px;border-bottom:1px solid var(--line)}
+input[type=checkbox]{appearance:none;flex-shrink:0;background:#cddbd5;width:42px;height:25px;border-radius:20px;padding:3px}
+input[type=checkbox]:before{content:'';display:block;width:19px;height:19px;border-radius:50%;background:white}
+input:checked[type=checkbox]{background:var(--teal)}
+input:checked[type=checkbox]:before{transform:translateX(17px)}
+.done{width:100%;background:var(--pale);padding:10px;border-radius:10px;margin-top:16px;font-size:14px}
+.hero{background:var(--deep);position:relative;isolation:isolate;color:white;padding:26px 30px 27px}
+.land{position:absolute;right:0;bottom:0;width:58%;height:100%;z-index:-1}
+h1{font-size:19px;font-weight:560}
+.big{display:flex;align-items:baseline;gap:9px;font-weight:580;font-size:21px;color:var(--gold);margin:4px 0}
+.big b{font-size:clamp(44px,5.2vw,62px);line-height:1.25;letter-spacing:-.04em}
+#today{font-size:15px;color:#d9f1e7}
+.slide{padding-top:18px;padding-bottom:20px}
+.steppers b{font-size:22px;min-width:68px;text-align:center;color:var(--teal)}
+.steppers button{display:grid;place-items:center;border:1px solid #d4e4db;width:36px;height:36px;border-radius:50%;color:var(--teal)}
+button:disabled{opacity:.35;cursor:default}
+input[type=range]{display:block;margin:2px 0 -4px;width:100%;height:40px;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:7px;background:linear-gradient(90deg,var(--teal) var(--at),#dfeae4 var(--at));border-radius:8px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:25px;height:25px;border:5px solid var(--teal);border-radius:50%;background:#fff;box-shadow:0 2px 8px #1443373d;margin-top:-9px}
+input[type=range]::-moz-range-track{height:7px;background:linear-gradient(90deg,var(--teal) var(--at),#dfeae4 var(--at));border-radius:8px}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;border:5px solid var(--teal);background:white}
+.note{font-size:14px;background:#f1f7f2;color:#3a6058;border-radius:11px;padding:12px 14px;margin-top:13px}
+.note b{color:#14584b}
+#compare{padding-top:20px;padding-bottom:18px}
+#options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 10px}
+#options button{border-radius:13px;background:#fbfcfa;border:1px solid #dee7e1;padding:11px 0;font-size:14px;font-weight:500}
+#options button:hover{background:#f0f7f0}
+#options button[aria-pressed=true]{background:#ebf7ee;border-color:#148473;color:#056552;box-shadow:inset 0 0 0 .5px #148473}
+#options b{display:block;font-size:20px;margin-top:2px}
+#options b small{font-size:13px;font-weight:500}
+#family{margin:18px 0 0;padding:21px 28px}
+#family summary .sub{margin-top:3px;font-weight:400}
+.badge{background:#e9f5ee;border-radius:15px;color:var(--teal);width:48px;height:48px;justify-content:center;margin-right:5px}
+.badge .ic{width:24px;height:24px}
+.go{padding:10px 18px;background:var(--deep);color:white;border-radius:24px;font-weight:600;font-size:15px;white-space:nowrap;gap:5px}
+.familygrid{margin-top:20px;border-top:1px solid var(--line);display:grid;grid-template-columns:.9fr 1.35fr;gap:42px;padding-top:10px}
+#incomeSettings{margin:15px 0 6px;font-size:14px}
+.report{margin-top:12px;background:#f3f7f1;border-radius:16px;align-self:start;padding:24px}
+.report>.row{align-items:baseline;flex-wrap:wrap}
+#shortfall{font-weight:bold;font-size:20px;color:var(--teal)}
+#shortfall.low{color:#a04522}
+#bars .row{margin:14px 0 4px;font-size:14px}
+.track{background:#dfe8df;border-radius:10px;overflow:hidden}
+.track div{height:9px;border-radius:10px;background:var(--teal);transition:width .2s}
+#targetBar{background:#80b8aa}
+#early{margin:21px 0 5px;border-top:1px solid #d5e0d7;padding-top:16px}
+#early b{color:var(--teal)}
+#action{font-size:14px;color:#50695f}
+#help{margin:21px auto 10px;max-width:800px}
+#help summary{justify-content:center;font-size:14px;font-weight:540}
+#help p{margin:10px 0}
+footer{text-align:center;font-size:12px}
+#float,#toast{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:13px 18px;box-shadow:0 6px 20px #0f372634;color:white;background:#0d4741;border-radius:15px;font-size:14px;z-index:3}
+#float{display:flex;align-items:center;gap:9px;white-space:nowrap}
+#float b{font-size:19px;color:var(--gold)}
+#toast{bottom:90px;width:max-content;max-width:92vw;background:#253735}
+@media(min-width:901px){.opening:has(#extra[open]){grid-template-rows:auto 1fr}#quote{align-self:start}}
+@media(max-width:1000px){.padded,.slide{padding:19px}.hero{padding:22px}.switch button{padding:5px 7px}.spending .row{font-size:15px}.opening{gap:14px}.familygrid{gap:25px}}
+@media(max-width:900px){
+header,main{max-width:650px}.opening{display:flex;flex-direction:column;align-items:stretch}#quote{order:-1}
+.familygrid{grid-template-columns:1fr;gap:5px}.badge{display:none}#family{padding:18px 20px;margin-top:14px}
+#plan .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}
+.fields>label{align-items:start;flex-direction:column;gap:6px;padding:0;border:0;font-size:14px}.fields .val{width:100%;justify-content:space-between}.fields input{text-align:left}
+.spending{grid-column:1 / -1;padding:0 0 14px}#extra{padding-top:14px}.val.large{margin:7px 0 5px}
+body{padding-bottom:95px}
+}
+@media(max-width:550px){
+body{padding-left:12px;padding-right:12px}header{padding:15px 4px;font-size:18px}header small.pair{display:none}header .pair{gap:7px}
+header .pair>svg:first-child:not(.ic){width:31px;height:31px}
+#reset{padding:7px 10px;font-size:13px}.box{border-radius:17px}.hero{padding:19px 18px 20px}.big b{font-size:clamp(34px,11.6vw,51px)}.big{font-size:16px;gap:5px}h1{font-size:16px}
+#today{font-size:13px}.land{width:57%;right:-4%}
+.padded,.slide,#family,#compare{padding:16px}.slide{padding-top:13px}.sub,.limits,#assume,#extras{font-size:12px}
+h2{font-size:17px}.note{margin-top:9px;padding:10px 11px;font-size:13px}
+.steppers{gap:6px}.steppers b{font-size:20px}.steppers button{height:36px;width:36px}
+.val.large{padding:6px 12px}.large input{font-size:23px}
+#options{gap:6px}#options button{font-size:13px}#options b{font-size:clamp(14px,4vw,18px)}#options b small{font-size:11px}
+#familyTitle{font-size:16px}.go{padding:7px 9px;font-size:13px}.go svg{display:none}.report{padding:16px}.row{gap:6px}
+#float{width:calc(100% - 24px);font-size:13px}#float b{margin-left:auto}
+}
+@media(max-width:370px){h2,#familyTitle{font-size:15px}.switch button{font-size:12px;padding:6px}#goLabel{display:none}.go svg{display:block}.steppers{gap:2px}.spending .row{font-size:14px}.hero{padding-left:15px}.land{right:-6%}#today{font-size:12px}.entry .row{font-size:14px}}
+#growthHint{font-size:12px;margin-top:12px}
+.report .steppers{gap:8px}.report .steppers button{width:32px;height:32px;background:white}.report h2{font-size:17px}
+#options.compact b{font-size:16px;overflow-wrap:anywhere}#options button{min-width:0}body{padding-bottom:90px}
+@media(max-width:550px){#options.compact b{font-size:12px}.report .steppers{gap:5px}#shortfall{font-size:16px}.report h2{font-size:16px}.report .steppers button{width:29px;height:29px}}
+#lab{container-type:inline-size;--green:#086650;--rust:#a64d26;--sub:#566f66;--border:#dce7e0;--palegreen:#edf6ef}
+#lab.client{margin-top:18px}
+#lab button{border:1px solid var(--border);padding:6px 10px;font:600 13px/1.5 inherit;line-height:1.5;font-size:13px;border-radius:9px;white-space:nowrap;color:var(--green);background:#fff}
+#lab button:hover:not(:disabled){border-color:#82b6a3}
+#lab button:disabled{cursor:default;opacity:.47}
+#lab .iHead,#lab .iBtns,#weights{display:flex;align-items:center;gap:7px}
+#lab .iHead{justify-content:space-between;flex-wrap:wrap}
+#weights{background:#ecf3ee;padding:4px;border-radius:11px;gap:1px}
+#lab #weights button{flex:1;border:0;background:transparent;color:var(--sub);padding:6px 11px}
+#lab #weights button.on{color:var(--green);background:white;box-shadow:0 1px 5px #11332510}
+#iExplain{background:#f0f6f0;color:#30564e;border-radius:13px;margin-top:14px;padding:13px 15px;font-size:14px;line-height:1.65}
+#iExplain b{color:#10594a}#lab .iHigh{color:var(--rust)}#lab .iLow{color:var(--green)}
+#iExplain p{margin:4px 0 0;color:var(--sub);font-size:13px}
+#iDock{background:white;padding:14px 0 9px;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--border)}
+#iTotal{font-size:14px;font-weight:550}
+#iTotal b{font-size:19px;color:var(--green)}
+#iLast,#iTip,.iLabels,#lab #iSort{font-size:13px;color:var(--sub);line-height:1.65}
+#iLast{padding-top:6px}
+#iTip{margin-top:12px}
+#lab #iSort{border:none;text-align:left;background:none;padding:5px 0;justify-self:start;color:var(--green)}
+.iGrid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:11px;align-items:center;border-bottom:1px solid #e6ede8;text-align:center;padding:10px 0}
+#lab .iLabels{padding:4px 0}
+.iName{text-align:left;font-size:14px;font-weight:600;line-height:1.55}
+.iName small{display:block;font-weight:450;font-size:12px;line-height:1.5;color:var(--sub)}
+#lab .iPick{display:flex;align-items:center;gap:6px;padding:10px 10%;position:relative;background:#fbfcfa;overflow:hidden;justify-content:space-between;color:var(--sub);min-height:44px;isolation:isolate;font-size:14px}
+#lab .iPick.iLow{background:#f5faf7;color:var(--green)}
+#lab .iPick.iHigh{background:#fdf9f6;color:var(--rust)}
+#lab .iPick::after{position:absolute;content:"";bottom:0;left:0;width:var(--bar);background:currentColor;opacity:.58;height:3px}
+.iPick i{font:600 18px/1 Arial;color:#1b5148}
+#lab .iPick:active{transform:translateY(1px)}
+@media(max-width:800px){#lab.detail #iDock{top:75px}}
+@container (max-width:580px){
+ #lab #weights{width:100%}#lab #weights button{padding:7px 3px}
+ #lab .iGrid{gap:7px;grid-template-columns:1.1fr 1fr 1fr}
+ #lab .iPick{padding:9px 6px;gap:3px;font-size:13px}
+ #lab .iPick i{font-size:16px}
+ #lab #iExplain{padding:11px;font-size:13px}
+ #lab #iTotal{font-size:13px}
+ #lab #iTotal b{font-size:16px}
+ #lab .iBtns{gap:4px}
+ #lab .iBtns button{padding:6px 8px;font-size:12px}
+ #lab .iName{font-size:13px}
+ #lab #iLast,#lab #iTip,#lab .iLabels,#lab #iSort{font-size:12px}
+}
+@container (max-width:370px){
+ #lab .iGrid{gap:4px;grid-template-columns:1fr 1fr 1fr}
+ #lab .iPick{font-size:12px;padding:8px 4px}
+ #lab .iPick span{white-space:normal;overflow-wrap:anywhere}
+ #lab .iBtns button{padding:6px}
+ #lab .iName small{font-size:11px}
+ #lab .iName{font-size:12px}
+}
+#toast{pointer-events:none}
+@container(max-width:550px){#iLast{min-height:47px}}
+</style></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.8 8M3 4v6h6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="wallet" viewBox="0 0 24 24"><path d="M20 8V6H5a2 2 0 0 1-.3-4H17v4M3 4v15a2 2 0 0 0 2 2h15v-5M21 10H16a3 3 0 0 0 0 6h5zM16 13h.3"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="6" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></symbol>
+</defs></svg>
+<header><div class="pair"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#104c46"/><circle cx="24" cy="14" r="6" fill="#ffda8c"/><path d="M5 24q7-8 15-2t15-3M6 30q7-8 15-2t13-2" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="#b6ebd2"/></svg>退休金计算器</div>
+<div class="pair"><small class="pair"><svg class="ic"><use href="#lock"/></svg>仅在本机计算</small><button id="reset" class="pair"><svg class="ic"><use href="#resetIcon"/></svg>恢复示例</button></div></header>
+<main>
+<div class="opening">
+<section id="plan" class="box padded">
+<div class="row"><h2>我的退休计划</h2><span id="demo">示例数据</span></div>
+<div class="fields">
+<label class="row">我今年<span class="val"><input id="now" type="number" min="18" max="95" inputmode="numeric" aria-label="当前年龄">岁</span></label>
+<label class="row">这笔钱要用到<span class="val"><input id="end" type="number" min="19" max="110" inputmode="numeric" aria-label="花到几岁">岁</span></label>
+<div class="spending">
+<div class="row"><label for="budget" id="costlabel">退休后每月想花多少？</label><div class="switch" id="units"><button aria-pressed="true">按月</button><button aria-pressed="false">按年</button></div></div>
+<label class="val large"><input type="number" id="budget" min="0" max="1000000" inputmode="decimal" aria-label="退休生活费"><span id="budUnit">元 / 月</span></label>
+<p class="sub" id="convert"></p>
+</div></div>
+<details id="extra"><summary><span class="row"><span class="pair"><svg class="ic"><use href="#tune"/></svg>更多设置</span><svg class="ic arrow"><use href="#arr"/></svg></span><span id="assume"></span><span id="extras"></span></summary>
+<div class="settings">
+<div id="rates"></div>
+<label class="row opt"><span>退休后有养老金</span><input id="hasPen" type="checkbox"></label><div id="pens" hidden></div>
+<label class="row opt"><span>单独计算父母赡养费</span><input id="hasAid" type="checkbox"></label><div id="aids" hidden></div>
+<button class="done" data-close="extra">收起设置</button></div></details>
+</section>
+<div id="quote" class="box">
+<div class="hero">
+<svg class="land" viewBox="0 0 360 228" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe7ad"/><stop offset="1" stop-color="#f0b664"/></linearGradient>
+<linearGradient id="mist"><stop stop-color="#104a44"/><stop offset=".69" stop-color="#104a44" stop-opacity="0"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#599c8c"/><stop offset="1" stop-color="#16635e"/></linearGradient></defs>
+<circle cx="242" cy="97" r="81" fill="#fbde9f" opacity=".043"/><circle cx="242" cy="97" r="61" fill="#fbde9f" opacity=".075"/><circle cx="242" cy="97" r="44" fill="url(#sun)"/>
+<path fill="#86b598" d="M38 151L171 94 221 125 272 104 300 115 360 67V169H38Z"/>
+<path fill="#4f9382" d="M0 133Q110 64 213 128T360 91V172H0Z"/>
+<path fill="#33796e" d="M85 161Q172 135 232 128T360 80V176H85Z"/>
+<path fill="#1a635c" d="M0 159Q60 103 146 132T295 157L360 135V183H0Z"/>
+<path fill="#0c504b" d="M192 168Q259 164 301 134T360 111V177Z"/>
+<path fill="url(#sea)" d="M0 166H360V228H0Z"/>
+<path fill="none" stroke="#ffe4a0" stroke-width="1.7" opacity=".74" stroke-linecap="round" d="M209 170h71m-54 4h31m-62 4h40m3 4h38m-68 6h51m-35 5h16m-7 7h22m-39 7h21m6 5h7"/>
+<path fill="none" stroke="#b9ebd5" opacity=".43" stroke-linecap="round" d="M296 177h40m-173 9h36m112 17h34m-67 9h26m-152-14h24"/>
+<path fill="#fff4d3" d="M302 187v-44l-23 44zM305 155v32h13z"/><path fill="#0e4946" d="M276 190h46l-8 6h-31z"/><path fill="#ffe9ad" d="M302 143l-11 3 11 2z"/>
+<path fill="none" stroke="#d4e9cc" stroke-width="1.8" d="M130 55q6-2 10 3 2-6 9-7m-1-11q5-2 9 2 3-5 8-5m-1 27q4-1 7 2 2-4 7-5"/>
+<path fill="url(#mist)" d="M0 0H360V228H0Z"/></svg>
+<div class="answer" aria-live="polite"><h1><span id="ageText"></span>退休，预计需要</h1>
+<div class="big"><b id="need"></b> 万元</div>
+<p id="today"></p></div>
+</div>
+<div class="slide">
+<div class="row"><label for="ret">想几岁退休？</label><div class="pair steppers"><button id="back" aria-label="提前一年"><svg class="ic"><use href="#minus"/></svg></button><b id="age"></b><button id="next" aria-label="推迟一年"><svg class="ic"><use href="#plus"/></svg></button></div></div>
+<input type="range" id="ret" min="35" max="89" step="1"><div class="row limits"><span id="minAge"></span><span id="maxAge"></span></div>
+<p class="note" id="life"></p>
+</div></div>
+<section id="compare" class="box padded">
+<div class="row"><h2>换个年龄退休呢？</h2><div class="switch" id="prices"><button aria-pressed="true">退休时</button><button aria-pressed="false">按今天</button></div></div>
+<div id="options"></div><p class="sub" id="priceHint"></p>
+</section>
+</div>
+<details id="family" class="box padded">
+<summary class="row"><div class="pair"><span class="badge"><svg class="ic"><use href="#wallet"/></svg></span><div><h2 id="familyTitle">按我家的收支，到时能攒够吗？</h2><p class="sub">填入已有存款、家庭收入和开支，看看最早几岁能退休。</p></div></div><span class="go"><span id="goLabel">算一算</span><svg class="ic arrow"><use href="#arr"/></svg></span></summary>
+<div class="familygrid"><div>
+<div id="figures"></div><p id="saving" class="note"></p>
+<details id="incomeSettings"><summary class="row"><span class="pair"><svg class="ic"><use href="#tune"/></svg>收入与投资设置</span><svg class="ic arrow"><use href="#arr"/></svg></summary><div id="growth"></div></details>
+</div>
+<div class="report">
+<div class="row"><div class="pair steppers"><button id="less" aria-label="退休时间提前一年"><svg class="ic"><use href="#minus"/></svg></button><h2 id="resultTitle"></h2><button id="more" aria-label="退休时间推迟一年"><svg class="ic"><use href="#plus"/></svg></button></div><span id="shortfall"></span></div>
+<div id="bars">
+<div class="row">需要准备<b id="required"></b></div><div class="track"><div id="targetBar"></div></div>
+<div class="row">预计攒到<b id="accum"></b></div><div class="track"><div id="cashBar"></div></div>
+</div><div id="early"></div><p id="action"></p><p class="sub" id="growthHint"></p>
+</div></div></details>
+<section id="lab" class="box padded client">
+<div class="iHead"><h2>哪项变化影响最大？</h2><div id="weights"><button>今天购买力</button><button>退休时本金</button><button>每年留出</button></div></div>
+<div id="iExplain"></div>
+<div id="iDock"><div class="iHead"><div id="iTotal"></div><div class="iBtns"><button id="iUndo">撤销上一步</button><button id="iReset">还原试算</button></div></div>
+<div id="iLast" role="status"></div></div>
+<div class="iGrid iLabels"><button id="iSort">按影响排序 ↓</button><span>减一档后</span><span>加一档后</span></div>
+<div id="impact"></div>
+<p id="iTip"></p>
+</section>
+<details id="help"><summary>这笔钱是怎么算的？ <svg class="ic arrow"><use href="#arr"/></svg></summary>
+<p id="basis"></p><p>按整岁生日计算，从退休当月开始，每月初支付生活费，到设定的终点生日停止。把每个月需要从存款里取的钱按退休后收益率折算到退休当天，再加总。允许用完本金，未另留遗产或应急金。</p>
+<p>退休生活费按今天的购买力填写。养老金按今天购买力随通胀调整，从起领年龄和退休年龄中较晚的月份开始抵扣，超出当月开支的部分不累计。赡养费从父母起始年龄付至终点生日前，按月支付。</p>
+<p>退休前，假定家庭收入和开支按设定的年增长率逐月调整，开支默认跟随通胀。月初扣赡养费，月底把当月结余用于投资。每月检查一次，如果当时的钱能覆盖剩余退休开支，就得到最早可退休的时间。若工作期月末出现资金缺口，计算在该月停止。</p>
+<p>投资收益均为扣除税费后、尚未扣除通胀的年化收益，统一按复利换算为月收益。测算假定收益平稳，未考虑市场波动、额外医疗费用及超出规划期限的开支。</p></details>
+<footer>仅供情景测算，实际收益和支出会有变化。输入内容仅在本页使用，刷新即重置。</footer>
+</main>
+<button id="float" hidden aria-label="回到退休年龄滑块"><span id="floatText"></span><b id="floatSum"></b><span>↑</span></button>
+<div role="status" id="toast" hidden></div>
+<script>'use strict';
+const $=id=>document.getElementById(id),put=(k,v)=>$(k).textContent=v;
+const defaults={now:35,end:90,ret:55,budget:20000,inf:2,post:3,hasPen:false,pension:0,start:60,hasAid:false,par:60,from:60,until:80,aid:0,grow:false,assets:0,net:0,living:0,pre:4,inc:0,fixedRate:false};
+let x={...defaults},annual=false,today=false,timer,active=false;
+function message(s){put('toast',s);$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2700)}
+function entry(parent,id,title,u,min,max,note='',integer=false){
+ $(parent).insertAdjacentHTML('beforeend','<div class="entry"><label class="row">'+title+'<span class="val"><input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="'+(integer?1:.01)+'" inputmode="'+(integer?'numeric':'decimal')+'" aria-label="'+title+'">'+u+'</span></label>'+(note?'<p class="fieldNote">'+note+'</p>':'')+'</div>')
+}
+function check(parent,id,title){$(parent).insertAdjacentHTML('beforeend','<label class="row opt">'+title+'<input type="checkbox" id="'+id+'"></label>')}
+entry('rates','inf','每年物价上涨','%',0,15)
+entry('rates','post','退休后年投资净收益','%',-10,20,'可填 0，表示退休后不计算投资收益。')
+entry('pens','pension','预计每月能领','元',0,1000000,'按今天的钱填写，随物价调整。')
+entry('pens','start','几岁开始领','岁',18,110,'退休后才计入，领取时间请自行核实。',true)
+entry('aids','aid','每月给父母的总额','元',0,1000000,'这笔钱会单独计算，请从生活费和当前开支中剔除。')
+entry('aids','par','父母现在','岁',18,115,'',true)
+entry('aids','from','父母几岁开始给','岁',18,119,'',true)
+entry('aids','until','给到父母几岁','岁',19,120,'到生日当月停止支付。',true)
+check('aids','grow','赡养费随物价上涨')
+entry('figures','assets','现在已攒下','万元',0,100000,'只填能用于退休的存款和投资。')
+entry('figures','net','家庭税后年收入','万元',0,10000)
+entry('figures','living','现在家庭年开支','万元',0,10000,'开启赡养费后，这里不重复填写。')
+entry('growth','pre','退休前年投资净收益','%',-10,20)
+entry('growth','inc','家庭收入年增长','%',-10,20)
+check('growth','fixedRate','开支跟随收入增长')
+$('growth').insertAdjacentHTML('beforeend','<p class="fieldNote">默认开支随物价上涨，勾选后保持扣赡养费前的储蓄率。</p>')
+const fmt=(n,d=1)=>n.toLocaleString('zh-CN',{maximumFractionDigits:d}),wan=(n,d=1)=>n>0&&n<.5*10**(-d)?'不足 '+10**(-d)+' 万元':fmt(n,d)+' 万元',clamp=(n,l,h)=>Math.max(l,Math.min(h,n));
+const age=t=>Math.floor(x.now+t/12)+' 岁'+(t%12?' '+t%12+' 个月':'');
+const duration=m=>(m>=12?Math.floor(m/12)+' 年':'')+(m%12?m%12+' 个月':'');
+const yearly=n=>Math.pow(1+n/100,1/12);
+function calc(v){
+ const T=12*(v.end-v.now), A=yearly(v.pre),B=yearly(v.post),I=yearly(v.inf),G=yearly(v.inc);
+ const support=t=>v.hasAid&&t>=(v.from-v.par)*12&&t<(v.until-v.par)*12?v.aid/10000*(v.grow?I**t:1):0;
+ const expense=t=>Math.max(0,(v.budget/10000-(v.hasPen&&t>=(v.start-v.now)*12?v.pension/10000:0))*I**t+support(t));
+ const need=Array(T+1),cash=[v.assets];need[T]=0;
+ for(let t=T-1;t>=0;t--)need[t]=expense(t)+need[t+1]/B;
+ let first=null,stop=null;
+ for(let t=0;t<T;t++){
+   if(first===null&&cash[t]+1e-8>=need[t])first=t;
+   const bal=(cash[t]-support(t))*A+(v.net*G**t-v.living*(v.fixedRate?G:I)**t)/12;
+   if(bal< -1e-8){stop=t+1;break}
+   cash.push(Math.max(0,bal))
+ }
+ return {need,cash,first,stop,I,A,support,expense}
+}
+function refreshFields(){
+ $('budget').max=annual?1200:1000000;
+ $('budget').step=annual?'any':.01;
+ $('end').min=x.now+1;
+ $('until').min=x.from+1;
+ for(let k of Object.keys(defaults)){
+   let e=$(k);
+   if(e.type==='checkbox')e.checked=x[k];
+   else if(familyKeys.includes(k)&&!given.has(k)&&e!==document.activeElement){e.value='';e.placeholder='请填写'}else if(e!==document.activeElement||e.type==='range')e.value=k==='budget'&&annual?+(x[k]*12/10000).toFixed(6):+x[k].toFixed(2)
+ }
+ $('pens').hidden=!x.hasPen;$('aids').hidden=!x.hasAid;
+ $('demo').hidden=active;
+ put('costlabel','退休后每'+(annual?'年':'月')+'想花多少？');put('budUnit',annual?'万元 / 年':'元 / 月');
+ put('convert','按今天的物价填，相当于'+(annual?'每月 '+fmt(x.budget,0)+' 元':'每年 '+wan(x.budget*12/10000,2))+'。');
+ put('assume','年通胀 '+x.inf+'% · 退休后年收益 '+x.post+'%');
+ put('extras',[(x.hasPen?'养老金每月 '+fmt(x.pension)+' 元':'未计养老金'),(x.hasAid?'赡养费每月 '+fmt(x.aid)+' 元':'未计赡养费')].join(' · '));
+}
+function show(){
+ const s=$('ret'),a=x.ret,l=x.now,h=x.end-1,m=(a-l)*12;
+ s.min=l;s.max=h;s.value=a;s.disabled=h===l;s.style.setProperty('--at',(h===l?0:(a-l)/(h-l)*100)+'%');
+ $('back').disabled=a===l;$('next').disabled=a===h;
+ $('less').disabled=a===l;$('more').disabled=a===h;put('age',a+' 岁');put('minAge',l+' 岁 · 现在');put('maxAge',h+' 岁');
+ refreshFields();
+ let r=calc(x),value=r.need[m],factor=r.I**m;
+ put('ageText',a+' 岁');put('need',value>0&&value<.05?fmt(value,4):fmt(value));
+ $('need').style.fontSize=$('need').textContent.length>9?'clamp(20px,6.2vw,38px)':$('need').textContent.length>7?'clamp(27px,8.8vw,50px)':'';
+ put('today','相当于今天的 '+wan(value/factor));
+ $('life').innerHTML='要准备 <b>'+(x.end-a)+' 年</b>的生活费。按现在每月 '+fmt(x.budget,0)+' 元算，退休首月生活费约 <b>'+fmt(x.budget*factor,0)+' 元</b>。'+(x.hasPen||x.hasAid?'算上所选项目，首月需从本金取 '+fmt(r.expense(m)*10000,0)+' 元。':'')+(x.hasAid&&x.until-x.par>x.end-x.now?'赡养期超过规划期限，终点以后的费用未计入。':'');
+ const span=h-l,step=span>=10?5:1;
+ let list=[a];
+ for(let i=1;i<=2;i++)for(let sign of [-1,1]){let y=a+sign*i*step;if(y>=l&&y<=h&&list.length<3)list.push(y)}
+ for(let y=l;list.length<3&&y<=h;y++)if(!list.includes(y))list.push(y);
+ list.sort((a,b)=>a-b);
+ $('options').style.gridTemplateColumns='repeat('+list.length+',1fr)';
+ $('options').classList.toggle('compact',list.some(y=>r.need[(y-l)*12]>=10000));$('options').innerHTML=list.map(y=>{let t=(y-l)*12,n=r.need[t]/(today?r.I**t:1);return '<button data-age="'+y+'" aria-pressed="'+(a===y)+'">'+y+' 岁<b>'+fmt(n,n<1?3:1)+' <small>万</small></b></button>'}).join('');
+ let nxt=x.ret+1,incAmt=r.need[m+12]-value,realAmt=r.need[m+12]/(factor*(1+x.inf/100))-value/factor;
+ const ph=nxt<x.end&&incAmt>0.005&&realAmt<-.005?'推迟到 '+nxt+' 岁，按退休当年金额多 '+wan(incAmt,2)+'，按今天的购买力少 '+wan(-realAmt,2)+'。':'';
+ put('priceHint',ph?ph:today?'已按今天的物价换算。点选年龄，上方会显示退休时要攒的金额。':'点选年龄查看当年要攒的钱。切换到「按今天」可比较购买力。');
+ put('floatText',a+' 岁退休需');put('floatSum',wan(value));
+ put('basis','按每年物价上涨 '+x.inf+'%、退休后年净收益 '+x.post+'% 计算。退休前假定年净收益 '+x.pre+'%，家庭收入年增长 '+x.inc+'%，开支年增长 '+(x.fixedRate?x.inc:x.inf)+'%。');
+ family(r,m);lab.render();
+ updateFloat()
+}
+function family(r,m){
+ let c=r.cash[m],n=r.need[m],balance=x.net-x.living-12*r.support(0);
+ let entered=['assets','net','living'].every(k=>$(k).value!=='')&&given.size===3;
+ put('familyTitle','按我家的收支，'+x.ret+' 岁能攒够吗？');
+ put('saving',entered?'当前每年'+(balance<0?'缺口 ':'能存 ')+wan(Math.abs(balance),2)+(x.net?'，储蓄率 '+fmt(balance/x.net*100)+'%':'')+(x.hasAid?'，已扣当期赡养费。':'。'):'请填完上面三项，没有的填 0。');
+ put('growthHint','退休前年收益 '+x.pre+'% · 收入年增长 '+x.inc+'% · 开支年增长 '+(x.fixedRate?x.inc:x.inf)+'%'+(entered&&c!==undefined?'。差额按未四舍五入的金额计算。':''));put('resultTitle',x.ret+' 岁退休');$('bars').hidden=!entered||c===undefined;
+ put('required',wan(n,2));$('shortfall').className='';
+ if(!entered){put('shortfall','需 '+wan(n));put('early','填完三项金额，查看预计能攒多少。');put('action','');return}
+ if(c===undefined){put('shortfall','工作期有缺口');put('action','若持续工作，预计在 '+age(r.stop)+' 时账户出现缺口，无法推算到目标年龄。')}
+ else{
+  let delta=c-n,short=delta< -1e-8;
+  put('accum',wan(c,2));put('shortfall',Math.abs(delta)<1e-8?'刚好够用':(short?'还差 ':'多出 ')+wan(Math.abs(delta),2));
+  $('shortfall').className=short?'low':'';
+  for(let [k,z] of [['cashBar',c],['targetBar',n]])$(k).style.width=(Math.max(n,c)>0?z/Math.max(n,c)*100:0)+'%';
+  let mult=Math.abs(r.A-1)<1e-10?m:(r.A**m-1)/(r.A-1);
+  put('action',short?(m?'若想按原计划退休，从现在起每月再存约 '+fmt(Math.ceil(-delta*10000/mult),0)+' 元。':'现有本金不足，可以试试推迟退休。'):'按目前假设，预计能覆盖计划中的支出。');
+ }
+ $('early').innerHTML=r.first===null?(r.stop?'工作期资金不足，未算出可退休时间。':'规划期内未达到退休所需本金。'):(r.first>m&&c!==undefined?'多工作 <b>'+duration(r.first-m)+'</b>，':'照这样存，')+'最早 <b>'+age(r.first)+'</b> 退休，届时需要 <b>'+wan(r.need[r.first])+'</b>。';
+
+}
+const lab=(()=>{
+ const client=true;
+ const names=['今天购买力','退休时本金','每年留出'],keys=['today','need','save'];
+ const number=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:2}),amt=n=>number(n)+' 万',change=n=>Math.abs(n)<.005?'不变':(n<0?'少 ':'多 ')+amt(Math.abs(n));
+ const shade=n=>Math.abs(n)<.005?'':n<0?'iLow':'iHigh';
+ const moneyDelta=n=>'<b class="'+shade(n)+'">'+change(n)+'</b>';
+ let mode=0,trail=[],order=[],stamp='',rows=[],busy=false,info='',agePair=null;
+ function evaluate(v){
+  if(!client)return solve(v);
+  const r=calc(v),m=(v.ret-v.now)*12,need=r.need[m];
+  let a=v.assets,b=0,min=0;
+  for(let t=0;t<m;t++){
+   const w=r.support(t);
+   if(b>0)min=Math.max(min,(w-a)/b);
+   a=(a-w)*r.A;b=b*r.A+1/12;
+  }
+  return {need,today:need/r.I**m,save:m?Math.max(0,min,(need-a)/b):null};
+ }
+ function defs(){
+  let ad=client?10000/12:1;
+  let list=[
+  ['ret','退休年龄','岁',1,'1 年',x.now+(client?0:1),Math.min(x.end-1,client?109:85)],
+  ['inf','年通胀率','%',1,'1 个百分点',0,client?15:10],
+  ['post','退休后收益','%',1,'1 个百分点',client?-10:-3,client?20:12],
+  ['end','生活费花到','岁',5,'5 年',x.ret+1,110],
+  [client?'budget':'cost','每年生活费','万',ad,'1 万',0,client?1000000:150,ad],
+  ['aid','每年赡养费','万',ad,'1 万',0,client?1000000:80,ad],
+  ['until','赡养到父母','岁',5,'5 年',x.from+1,120],
+  ['pre','退休前收益','%',1,'1 个百分点',client?-10:-3,client?20:15],
+  ['assets','已有本金','万',100,'100 万',0,client?100000:5000]];
+  if(client&&!x.hasAid)list=list.filter(z=>!['aid','until'].includes(z[0]));
+  if(client&&x.hasPen)list.push(['pension','每月养老金','元',500,'500 元',0,1000000]);
+  return list
+ }
+ function bound(a,b){return a<b-1e-7}
+ function preview(row,dir,val){
+  let [k,name,u,step,by,min,max]=row,n=x[k]+step*dir;
+  if(bound(n,min)||bound(max,n))return null;
+  n=Math.min(max,Math.max(min,n));
+  if(step%1===0)n=+n.toFixed(8);
+  let last=trail.at(-1);
+  if(last&&last.k===k&&Math.abs(last.old-n)<1e-7)n=last.old;
+  const value=evaluate({...x,[k]:n})[keys[mode]];
+  return {n,delta:value===null||val===null?null:value-val}
+ }
+ function compareAge(){
+  let [lo,hi]=defs()[0].slice(5),a=agePair?agePair[0]:x.ret,b=agePair?agePair[1]:x.ret+1;
+  if(b>hi){a=hi-1;b=hi}
+  if(a<lo){put('iExplain','当前只剩一个可选退休年龄。可延长生活费使用期限，再比较提前或延后退休。');return}
+  let before=evaluate({...x,ret:a}),after=evaluate({...x,ret:b}),d=after.need-before.need,t=after.today-before.today;
+  const n1=Math.min(a,b),n2=Math.max(a,b);
+  let earlier=a<b?before:after,later=a<b?after:before;
+  const price=earlier.need*x.inf/100,removed=earlier.need+price-later.need;
+  let text='按 '+number(x.inf)+'% 通胀，'+n1+' 岁的本金到 '+n2+' 岁要多 '+amt(price)+' 才有同样的购买力。少负担一年退休开支，按 '+n2+' 岁的物价算'+(removed>.005?'省下 '+amt(removed):'所需金额'+change(-removed))+'。';
+  if(Math.abs(price)<.005)text='物价基本不变。晚一年退休，退休生活从 '+(x.end-n1)+' 年缩短到 '+(x.end-n2)+' 年。';
+  if(removed<-.005)text='两笔钱处在不同年份。按今天的钱比较已排除物价差异，养老金、固定赡养费及期末留存等也会影响结果。';
+  $('iExplain').innerHTML='<b>'+a+' 岁 → '+b+' 岁</b>　按今天的钱'+moneyDelta(t)+'，按退休当年的钱'+moneyDelta(d)+'。<p>'+text+'</p>';
+ }
+ function clear(){trail=[];info='';order=[];agePair=null}
+ function reset(){clear();mode=0;stamp=''}
+ function render(){
+  const nextStamp=JSON.stringify(x);
+  if(!busy&&stamp&&stamp!==nextStamp){
+   const prev=JSON.parse(stamp);
+   clear();
+   if(Math.abs(prev.ret-x.ret)===1&&prev.ret>=x.now+(client?0:1)&&prev.ret<x.end)agePair=[prev.ret,x.ret];
+  }
+  stamp=nextStamp;
+  if(x.ret===x.now&&mode===2)mode=0;
+  Array.from($('weights').children).forEach((b,i)=>{b.classList.toggle('on',i===mode);b.setAttribute('aria-pressed',i===mode);b.disabled=i===2&&x.ret===x.now});
+  const value=evaluate(x)[keys[mode]];
+  $('iTotal').innerHTML=x.ret+' 岁 · '+names[mode]+' <b>'+amt(value)+'</b>';
+  $('iUndo').disabled=$('iReset').disabled=!trail.length;
+  put('iLast',info||'点 − 或 ＋ 改一项，按钮显示这一步会让金额多出或少掉多少。');
+  compareAge();
+  rows=defs().map(row=>{
+   const [k,name,u,step,by,min,max,factor=1]=row;
+   const pair=[-1,1].map(dir=>preview(row,dir,value));
+   return {k,name,u,step,by,pair,cur:number(x[k]/factor)+u,score:Math.max(...pair.map(p=>Math.abs(p?.delta||0)))}
+  });
+  const max=Math.max(.001,...rows.map(z=>z.score));
+  if(!order.length)order=rows.slice().sort((a,b)=>b.score-a.score).map(z=>z.k);
+  rows.sort((a,b)=>order.indexOf(a.k)-order.indexOf(b.k));
+  const focused=document.activeElement?.id;
+  $('impact').innerHTML=rows.map(z=>'<div class="iGrid"><div class="iName">'+z.name+' '+z.cur+'<small>每次 '+z.by+'</small></div>'+z.pair.map((p,i)=>{
+   let d=p?.delta,label=!p?'到限了':d===null?'立即退休':change(d),title=z.name+(i?'增加':'减少')+z.by+'，'+names[mode]+label;
+   return '<button id="i_'+z.k+'_'+i+'" data-key="'+z.k+'" data-index="'+i+'" aria-label="'+title+'" class="iPick '+(d==null?'':shade(d))+'" style="--bar:'+Math.abs(d||0)/max*100+'%" '+(!p?'disabled':'')+'><i>'+(i?'＋':'−')+'</i><span>'+label+'</span></button>'
+  }).join('')+'</div>').join('');
+  if(focused?.startsWith('i_'))$(focused)?.focus({preventScroll:true});
+  let tip=mode===2?'按每月存入固定金额倒推，含退休前赡养费。'+(!client&&x.plan?'现按自定目标 '+amt(x.goal)+' 积累，实际开支所需本金为 '+amt(evaluate(x).need)+'。':'目标为退休当天所需本金。')+(client&&!given.has('assets')?'已有本金未填，暂按 0 元。':''):'已有本金和退休前收益影响要存多少，不改变退休生活所需本金。';
+  if(client&&!x.hasAid)tip+=' 在「更多设置」开启赡养费即可一起试算。';
+  put('iTip',tip+' 条形越长，影响越大。连续试算时顺序固定，点「按影响排序」可重新排列。');
+ }
+ function applyEdit(row,index){
+  const p=row.pair[index];if(!p)return;
+  let k=row.k,old=x[k],wasGiven=client&&given.has(k);
+  const previous=trail.at(-1),reverse=previous&&previous.k===k&&Math.abs(previous.old-p.n)<1e-7;
+  trail.push({k,old,wasGiven});
+  if(client){active=true;if(k==='assets'){if((reverse&&!previous.wasGiven)||(x.assets===0&&!trail.find(z=>z.k==='assets')?.wasGiven))given.delete(k);else given.add(k)}}
+  agePair=k==='ret'?[old,p.n]:null;
+  x[k]=p.n;
+  info=row.name+' '+row.cur+' → '+number(p.n/(client&&['budget','aid'].includes(k)?10000/12:1))+row.u+'，'+(p.delta===null?'现在退休，无积累期。':names[mode]+change(p.delta)+'。');
+  repaint()
+ }
+ function repaint(){busy=true;try{client?show():update()}finally{busy=false}}
+ function undo(all){
+  if(!trail.length)return;
+  const fromAge=x.ret;
+  do{let {k,old,wasGiven}=trail.pop();x[k]=old;if(client&&k==='assets'){if(wasGiven)given.add(k);else given.delete(k)}}while(all&&trail.length);
+  info=all?'已还原到本轮试算前的设置。':'已撤销上一步。';agePair=Math.abs(fromAge-x.ret)===1?[fromAge,x.ret]:null;repaint()
+ }
+ $('impact').onclick=e=>{let b=e.target.closest('button');if(b&&!b.disabled)applyEdit(rows.find(z=>z.k===b.dataset.key),+b.dataset.index)};
+ $('iUndo').onclick=()=>undo(false);$('iReset').onclick=()=>undo(true);
+ $('iSort').onclick=()=>{order=[];render()};
+ Array.from($('weights').children).forEach((b,i)=>b.onclick=()=>{mode=i;order=[];info='';render()});
+ return {render,reset}
+})();
+
+const given=new Set(),familyKeys=['assets','net','living'];
+function apply(k,final){
+ const e=$(k);
+ if(e.type==='checkbox')x[k]=e.checked;
+ else{
+  let num=e.valueAsNumber,lo=+e.min,hi=+e.max;
+  if(!Number.isFinite(num)||num<lo||num>hi){
+   if(!final){if(familyKeys.includes(k)){given.delete(k);show()}return}
+   if(!Number.isFinite(num)){if(familyKeys.includes(k)){given.delete(k);x[k]=0;show();return}message('该项需要填写数字，已恢复上次的值。');show();return}
+   message('该项可填写 '+lo+' 到 '+hi+'，已调整到范围内。');num=clamp(num,lo,hi)
+  }
+  if(familyKeys.includes(k))given.add(k);
+  let v=e.step==='1'?Math.round(num):+num.toFixed(k==='budget'&&annual?6:2);
+  x[k]=k==='budget'&&annual?v*10000/12:v;
+  if(k==='now'&&x.end<=x.now){x.end=Math.min(x.now+1,110);message('已将用钱期限延至 '+x.end+' 岁，请核实。')}
+  if(k==='from'&&x.until<=x.from)x.until=x.from+1;
+  x.ret=clamp(x.ret,x.now,x.end-1)
+ }
+ active=true;show()
+}
+for(let k of Object.keys(defaults)){
+ const e=$(k);e.addEventListener('input',()=>apply(k,false));
+ if(e.type==='number'){
+ e.addEventListener('focus',()=>e.select());e.addEventListener('keydown',ev=>{if(ev.key==='Enter')e.blur()});
+ e.addEventListener('blur',()=>{if(e.value!==''||!familyKeys.includes(k)||given.has(k))apply(k,true)})
+ }
+}
+function select(id,i){[...$(id).children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+for(let id of ['units','prices'])[...$(id).children].forEach((b,i)=>b.onclick=()=>{select(id,i);if(id==='units')annual=!!i;else today=!!i;show()})
+function choose(y){x.ret=clamp(y,x.now,x.end-1);active=true;show()}
+$('less').onclick=$('back').onclick=()=>choose(x.ret-1);$('more').onclick=$('next').onclick=()=>choose(x.ret+1);
+$('options').onclick=e=>{let b=e.target.closest('button');if(b){choose(+b.dataset.age);$('options').querySelector('[aria-pressed=true]').focus({preventScroll:true})}}
+$('reset').onclick=()=>{lab.reset();x={...defaults};active=annual=today=false;given.clear();document.querySelectorAll('details').forEach(d=>d.open=false);select('units',0);select('prices',0);show();message('已恢复示例数据')};
+$('family').ontoggle=()=>{put('goLabel',$('family').open?'收起':'算一算');if($('family').open){show();$('family').scrollIntoView({block:'nearest'})}};
+$('extra').querySelector('button.done').onclick=()=>$('extra').open=false;
+function updateFloat(){$('float').hidden=($('family').open&&$('family').getBoundingClientRect().top<window.innerHeight)||($('lab').getBoundingClientRect().top<window.innerHeight&&$('lab').getBoundingClientRect().bottom>0)||$('quote').getBoundingClientRect().top> -135||($('family').open&&$('family').getBoundingClientRect().top<150)||!!document.querySelector('input[type=number]:focus')}
+window.addEventListener('scroll',updateFloat,{passive:true});window.addEventListener('resize',updateFloat);
+document.addEventListener('focusin',updateFloat);document.addEventListener('focusout',()=>requestAnimationFrame(updateFloat));
+$('float').onclick=()=>window.scrollTo(0,0);
+show()
+</script></body></html>
